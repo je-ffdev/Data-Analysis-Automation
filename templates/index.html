@@ -241,13 +241,18 @@
       }
     });
 
+    // File names, column names and values come from the upload, so escape them before adding to the page
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    }
+
     function renderResults(data) {
       results.innerHTML = "";
       data.forEach(file => {
         const card = document.createElement("div");
         card.className = "file-card";
 
-        let html = `<h2>${file.filename}</h2>`;
+        let html = `<h2>${escapeHtml(file.filename)}</h2>`;
         html += `<div class="meta">${file.shape.rows} rows × ${file.shape.cols} columns after cleaning</div>`;
 
         // Summary stats table
@@ -277,7 +282,7 @@
       if (stats.length === 0) return "<p style='color:#555'>No numeric columns</p>";
       const rows = Object.keys(summary[stats[0]]);
       let t = `<table><tr><th>Stat</th>`;
-      stats.forEach(s => t += `<th>${s}</th>`);
+      stats.forEach(s => t += `<th>${escapeHtml(s)}</th>`);
       t += `</tr>`;
       rows.forEach(row => {
         t += `<tr><td>${row}</td>`;
@@ -290,10 +295,10 @@
     function buildValueCountsTables(valueCounts) {
       let html = "";
       for (const [col, counts] of Object.entries(valueCounts)) {
-        html += `<p style="color:#666; font-size:0.8rem; margin: 10px 0 4px;">${col}</p>`;
+        html += `<p style="color:#666; font-size:0.8rem; margin: 10px 0 4px;">${escapeHtml(col)}</p>`;
         html += `<table><tr><th>Value</th><th>Count</th></tr>`;
         for (const [val, count] of Object.entries(counts)) {
-          html += `<tr><td>${val}</td><td>${count}</td></tr>`;
+          html += `<tr><td>${escapeHtml(val)}</td><td>${count}</td></tr>`;
         }
         html += `</table>`;
       }
